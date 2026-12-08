@@ -159,6 +159,10 @@ If the custom app also uses `CacheControlMiddleware`, add the scrape endpoint to
 `exclude_path` so metrics responses are never cached.
 
 
+### Authentication
+
+Opt-in: `TITILER_STACAPI_FORWARD_AUTH=TRUE` forwards the request's `Authorization` header to the STAC API, and `TITILER_STACAPI_ASSET_ENV_HOOK=module:function` sets per-user GDAL options (e.g. S3 credentials) for each asset. See [Authentication](https://developmentseed.org/titiler-stacapi/custom/application_with_auth/).
+
 ## Contribution & Development
 
 See [CONTRIBUTING.md](https://github.com//developmentseed/titiler-stacapi/blob/main/CONTRIBUTING.md)

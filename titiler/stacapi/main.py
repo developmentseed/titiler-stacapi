@@ -6,7 +6,7 @@ import httpx2 as httpx
 import jinja2
 import morecantile
 import rasterio
-from fastapi import FastAPI, Query
+from fastapi import Depends, FastAPI, Query
 from fastapi import __version__ as fastapi_version
 from morecantile import TileMatrixSets
 from pydantic import __version__ as pydantic_version
@@ -37,6 +37,7 @@ from titiler.mosaic.factory import MosaicTilerFactory
 from titiler.stacapi import __version__ as titiler_stacapi_version
 from titiler.stacapi.backend import STACAPIBackend
 from titiler.stacapi.dependencies import (
+    AuthTokenParams,
     BackendParams,
     CollectionSearch,
     ItemIdParams,
@@ -86,6 +87,7 @@ app = FastAPI(
     """,
     version=titiler_stacapi_version,
     root_path=settings.root_path,
+    dependencies=[Depends(AuthTokenParams)],
 )
 # Fix OpenAPI response header for OGC Common compatibility
 update_openapi(app)

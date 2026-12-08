@@ -16,13 +16,20 @@ from typing_extensions import Annotated
 from urllib3 import Retry
 
 from titiler.core.dependencies import DefaultDependency
-from titiler.stacapi.settings import CacheSettings, ItemsSettings, RetrySettings
+from titiler.stacapi.reader import current_auth_token
+from titiler.stacapi.settings import (
+    AuthSettings,
+    CacheSettings,
+    ItemsSettings,
+    RetrySettings,
+)
 
 ResponseType = Literal["json", "html"]
 
 cache_config = CacheSettings()
 retry_config = RetrySettings()
 items_config = ItemsSettings()
+auth_config = AuthSettings()
 
 ttl_cache: TTLCache = TTLCache(maxsize=cache_config.maxsize, ttl=cache_config.ttl)
 
@@ -79,6 +86,27 @@ def get_stac_item(
     return items[0]
 
 
+def _auth_headers(request: Request) -> dict[str, Any]:
+    """Headers to forward to the STAC API."""
+    if auth_config.forward_auth and (auth := request.headers.get("authorization")):
+        return {"Authorization": auth}
+
+    return {}
+
+
+async def AuthTokenParams(request: Request) -> None:
+    """Make the request's bearer token available to the readers.
+
+    Note: This needs to be an `async` dependency, sync dependencies run in a
+    threadpool with a copy of the context so the value would be lost.
+    """
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer":
+        token = ""
+
+    current_auth_token.set(token.strip() or None)
+
+
 def ItemIdParams(
     request: Request,
     collection_id: Annotated[
@@ -88,9 +116,7 @@ def ItemIdParams(
     item_id: Annotated[str, Path(description="STAC Item Identifier")],
 ) -> pystac.Item:
     """STAC Item dependency for the MultiBaseTilerFactory."""
-    # NOTE: here we can customize the forwarded headers to the STAC API,
-    # for example to add authentication headers if needed.
-    headers: dict[str, Any] = {}
+    headers = _auth_headers(request)
     return get_stac_item(
         request.app.state.stac_url,
         collection_id,
@@ -270,7 +296,7 @@ class BackendParams(DefaultDependency):
         """
         self.api_params = APIParams(
             url=request.app.state.stac_url,
-            # possibly add headers
+            headers=_auth_headers(request),
         )
 
 

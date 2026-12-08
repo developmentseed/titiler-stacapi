@@ -21,8 +21,9 @@ from rio_tiler.types import BBox
 from rio_tiler.utils import CRS_to_uri
 from urllib3 import Retry
 
+from titiler.stacapi import reader as stac_reader
 from titiler.stacapi.dependencies import APIParams, Search
-from titiler.stacapi.reader import Item, SimpleSTACReader
+from titiler.stacapi.reader import Item, SimpleSTACReader, current_auth_token
 from titiler.stacapi.settings import CacheSettings, ItemsSettings, RetrySettings
 
 cache_config = CacheSettings()
@@ -57,6 +58,14 @@ class STACAPIBackend(BaseBackend):
         """Post Init."""
         if bbox := self.input.get("bbox"):
             self.bounds = tuple(bbox)
+
+        # Readers are created in worker threads (which don't see the request's
+        # contextvars) so we pass the token explicitly.
+        if stac_reader.asset_env_hook is not None:
+            self.reader_options = {
+                "auth_token": current_auth_token.get(),
+                **self.reader_options,
+            }
 
     @property
     def minzoom(self) -> int:

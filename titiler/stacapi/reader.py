@@ -1,6 +1,7 @@
 """Custom STAC reader."""
 
 import sys
+from contextvars import ContextVar
 from typing import Any, Sequence, Type
 
 import attr
@@ -13,10 +14,55 @@ from rio_tiler.io import BaseReader, MultiBaseReader, Reader
 from rio_tiler.io.stac import DEFAULT_VALID_TYPE, STAC_ALTERNATE_KEY, STACReader
 from rio_tiler.types import AssetInfo, AssetType
 
+from titiler.stacapi.settings import AuthSettings
+
 if sys.version_info >= (3, 15):
     from typing import TypedDict
 else:
     from typing_extensions import TypedDict
+
+# Bearer token of the current request (set by `dependencies.AuthTokenParams`).
+# NOTE: rio-tiler reads assets in a ThreadPoolExecutor, which does not copy
+# contextvars, so readers capture the token when they are created.
+current_auth_token: ContextVar[str | None] = ContextVar(
+    "titiler_stacapi_auth_token", default=None
+)
+
+
+# `hook(href, token) -> dict`, imported once at startup
+asset_env_hook = AuthSettings().asset_env_hook
+
+
+def apply_asset_env_hook(info: AssetInfo, token: str | None) -> AssetInfo:
+    """Merge the options returned by the asset env hook into `info["env"]`."""
+    if asset_env_hook is not None:
+        info.setdefault("env", {}).update(asset_env_hook(info["url"], token))
+
+    return info
+
+
+class Env(rasterio.Env):
+    """rasterio.Env which accepts `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+
+    rasterio.Env raises `EnvError` for those options (they are handled by boto3),
+    so we set them as GDAL config options once the environment is entered. They
+    are removed when exiting the context.
+    """
+
+    def __init__(self, *args: Any, **options: Any):
+        """Pop AWS credentials from options."""
+        self._aws_credentials = {
+            key: options.pop(key)
+            for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY")
+            if key in options
+        }
+        super().__init__(*args, **options)
+
+    def __enter__(self):
+        """Enter the environment and set AWS credentials."""
+        env = super().__enter__()
+        rasterio.env.setenv(**self._aws_credentials)
+        return env
 
 
 @attr.s
@@ -45,7 +91,10 @@ class STACAPIReader(STACReader):
     reader: type[BaseReader] = attr.ib(default=Reader)
     reader_options: dict = attr.ib(factory=dict)
 
-    ctx: type[rasterio.Env] = attr.ib(default=rasterio.Env)
+    ctx: type[rasterio.Env] = attr.ib(default=Env)
+
+    # Bearer token passed to the asset env hook
+    auth_token: str | None = attr.ib(factory=current_auth_token.get)
 
     # item is a `input` attribute in the rio-tiler `STACReader`
     # we move it outside the `init` method because we will take the `pystac.Item`
@@ -57,6 +106,10 @@ class STACAPIReader(STACReader):
         """set self.item from input."""
         self.item = self.input
         super().__attrs_post_init__()
+
+    def _get_asset_info(self, asset: AssetType) -> AssetInfo:
+        """Get asset info and apply the asset env hook."""
+        return apply_asset_env_hook(super()._get_asset_info(asset), self.auth_token)
 
 
 class Item(TypedDict, extra_items=True):  # type: ignore[call-arg]
@@ -101,7 +154,10 @@ class SimpleSTACReader(MultiBaseReader):
     reader: Type[BaseReader] = attr.ib(default=Reader)
     reader_options: dict = attr.ib(factory=dict)
 
-    ctx: type[rasterio.Env] = attr.ib(default=rasterio.Env)
+    ctx: type[rasterio.Env] = attr.ib(default=Env)
+
+    # Bearer token passed to the asset env hook
+    auth_token: str | None = attr.ib(factory=current_auth_token.get)
 
     def __attrs_post_init__(self) -> None:
         """Set reader spatial infos and list of valid assets."""
@@ -192,7 +248,7 @@ class SimpleSTACReader(MultiBaseReader):
                 info["url"] = alternate["href"]
 
         if header_size := asset_info.get("file:header_size"):
-            info["env"]["GDAL_INGESTED_BYTES_AT_OPEN"] = header_size
+            info.setdefault("env", {})["GDAL_INGESTED_BYTES_AT_OPEN"] = header_size
 
         if (
             bands := asset_info.get("raster:bands")
@@ -205,4 +261,4 @@ class SimpleSTACReader(MultiBaseReader):
             if len(stats) == len(bands):
                 info["dataset_statistics"] = stats
 
-        return info
+        return apply_asset_env_hook(info, self.auth_token)

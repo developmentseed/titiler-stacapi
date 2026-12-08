@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ImportString, field_validator, model_validator
 from pydantic_settings import BaseSettings
 from typing_extensions import Annotated
 
@@ -78,6 +78,23 @@ class STACAPISettings(BaseSettings):
     """STAC API settings"""
 
     stac_api_url: str
+
+    model_config = {
+        "env_prefix": "TITILER_STACAPI_",
+        "env_file": ".env",
+        "extra": "ignore",
+    }
+
+
+class AuthSettings(BaseSettings):
+    """Authentication settings (all opt-in)."""
+
+    # Forward the request's `Authorization` header to the STAC API
+    forward_auth: bool = False
+
+    # Import path (`module:function`) of a `hook(href, token) -> dict` returning
+    # GDAL/rasterio environment options for each asset
+    asset_env_hook: Optional[ImportString] = None
 
     model_config = {
         "env_prefix": "TITILER_STACAPI_",

@@ -141,12 +141,14 @@ def _collection_hashkey(
     catalog: Client,
     collection: pystac.Collection,
     supported_tms: TileMatrixSets | None = None,
+    headers: dict | None = None,
 ):
     """Create a hashkey for a single STAC Collection.
 
-    The key is derived from the Collection content itself (and not from the STAC API
-    credentials) so cached entries can be shared between users, while being
-    invalidated as soon as the Collection metadata changes.
+    The key is derived from the Collection content itself so cached entries are
+    invalidated as soon as the Collection metadata changes. The forwarded headers
+    are part of the key because the layers may depend on the user (e.g. the
+    `datetime_frequency` aggregation).
     """
     collection_hash = hashlib.sha256(
         json.dumps(
@@ -160,6 +162,7 @@ def _collection_hashkey(
         collection.id,
         collection_hash,
         ",".join(supported_tms.list()) if supported_tms else "",
+        json.dumps(headers or {}, sort_keys=True),
     )
 
 
@@ -168,8 +171,12 @@ def get_layers_from_collection(  # noqa: C901
     catalog: Client,
     collection: pystac.Collection,
     supported_tms: TileMatrixSets | None = None,
+    headers: dict | None = None,
 ) -> dict[str, LayerDict]:
-    """Get Layers from one STAC Collection."""
+    """Get Layers from one STAC Collection.
+
+    `headers` (the headers used by `catalog`) is only used for the cache key.
+    """
     layers: dict[str, Any] = {}
     spatial_extent = collection.extent.spatial
     temporal_extent = collection.extent.temporal
@@ -333,18 +340,23 @@ def get_layer_from_collections(
     The list of Collections is fetched on each call, because it depends on the
     credentials forwarded to the STAC API, but the Layers are cached per Collection.
     """
+    headers = api_params.get("headers", {})
     stac_api_io = StacApiIO(
         max_retries=Retry(
             total=retry_config.retry,
             backoff_factor=retry_config.retry_factor,
         ),
-        headers=api_params.get("headers", {}),
+        headers=headers,
     )
     catalog = Client.open(api_params["url"], stac_io=stac_api_io)
 
     layers: dict[str, LayerDict] = {}
     for collection in catalog.get_collections():
-        layers.update(get_layers_from_collection(catalog, collection, supported_tms))
+        layers.update(
+            get_layers_from_collection(
+                catalog, collection, supported_tms, headers=headers
+            )
+        )
 
     return layers
 
