@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796928958929,
+  "lastUpdate": 1796928981208,
   "repoUrl": "https://github.com/developmentseed/titiler-stacapi",
   "entries": {
     "TiTiler-STACapi Benchmarks": [
@@ -3170,6 +3170,128 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.01457358534592211",
             "extra": "mean: 13.803944750000895 msec\nrounds: 76"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "vincent.sarago@gmail.com",
+            "name": "Vincent Sarago",
+            "username": "vincentsarago"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8477753f0659c39195edf8da8ef2d837d9faf4bc",
+          "message": "Merge pull request #148 from developmentseed/dependabot/uv/all-8d874cc2f7\n\nchore(deps): bump the all group across 1 directory with 4 updates",
+          "timestamp": "2026-12-10T19:54:41+01:00",
+          "tree_id": "bb7338c3ca61bf49c7f16e47e10f10e7f1aef11d",
+          "url": "https://github.com/developmentseed/titiler-stacapi/commit/8477753f0659c39195edf8da8ef2d837d9faf4bc"
+        },
+        "date": 1796928980815,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "Mosaic-Z0",
+            "value": 4.335185387535506,
+            "unit": "iter/sec",
+            "range": "stddev: 0.018279173320676502",
+            "extra": "mean: 230.6706428000041 msec\nrounds: 5"
+          },
+          {
+            "name": "Mosaic-Z1",
+            "value": 10.123484981359145,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0020011104736893113",
+            "extra": "mean: 98.78021272727206 msec\nrounds: 11"
+          },
+          {
+            "name": "Mosaic-Z2",
+            "value": 13.643475785383522,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0015421623881241935",
+            "extra": "mean: 73.29510571428699 msec\nrounds: 14"
+          },
+          {
+            "name": "Mosaic-Z3",
+            "value": 20.927994868791203,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000851020148266848",
+            "extra": "mean: 47.782886333331746 msec\nrounds: 21"
+          },
+          {
+            "name": "Mosaic-Z4",
+            "value": 27.984998975190095,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0004248142857631207",
+            "extra": "mean: 35.73342993103352 msec\nrounds: 29"
+          },
+          {
+            "name": "Mosaic-Z5",
+            "value": 26.23415624569824,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000411524478327339",
+            "extra": "mean: 38.11824518518584 msec\nrounds: 27"
+          },
+          {
+            "name": "Mosaic-Z6",
+            "value": 26.14921894898018,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0005823447533108897",
+            "extra": "mean: 38.24205999999859 msec\nrounds: 27"
+          },
+          {
+            "name": "Search-Z0",
+            "value": 30.924288571641192,
+            "unit": "iter/sec",
+            "range": "stddev: 0.001901967999103305",
+            "extra": "mean: 32.33704140625049 msec\nrounds: 32"
+          },
+          {
+            "name": "Search-Z1",
+            "value": 50.367867352454326,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0006483226117527037",
+            "extra": "mean: 19.853927763158946 msec\nrounds: 38"
+          },
+          {
+            "name": "Search-Z2",
+            "value": 53.44215010168378,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0007932282014738922",
+            "extra": "mean: 18.71182200000021 msec\nrounds: 54"
+          },
+          {
+            "name": "Search-Z3",
+            "value": 56.39889017458007,
+            "unit": "iter/sec",
+            "range": "stddev: 0.001243934400999115",
+            "extra": "mean: 17.730845357143515 msec\nrounds: 56"
+          },
+          {
+            "name": "Search-Z4",
+            "value": 60.596870652626016,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0006772800606866842",
+            "extra": "mean: 16.502502344263615 msec\nrounds: 61"
+          },
+          {
+            "name": "Search-Z5",
+            "value": 60.004242673753204,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0008714766584654123",
+            "extra": "mean: 16.665488229508405 msec\nrounds: 61"
+          },
+          {
+            "name": "Search-Z6",
+            "value": 56.838390530317106,
+            "unit": "iter/sec",
+            "range": "stddev: 0.005743054810857252",
+            "extra": "mean: 17.593742374999316 msec\nrounds: 56"
           }
         ]
       }
