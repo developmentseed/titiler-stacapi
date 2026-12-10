@@ -23,7 +23,6 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
-    "orjson",
     "titiler-core>=2.2,<2.5",
     "titiler-mosaic>=2.2,<2.5",
     "titiler-extensions>=2.2,<2.5",

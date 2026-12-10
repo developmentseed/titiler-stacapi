@@ -1,7 +1,10 @@
 # Release Notes
 
-## [2.3.0](https://github.com/developmentseed/titiler-stacapi/compare/2.2.0...2.3.0) (2026-11-26)
+## [2.3.1](https://github.com/developmentseed/titiler-stacapi/compare/2.3.0...2.3.1) (2026-12-10)
 
+* fix: remove `orjson` unnecessary dependency
+
+## [2.3.0](https://github.com/developmentseed/titiler-stacapi/compare/2.2.0...2.3.0) (2026-11-26)
 
 ### Features
 
