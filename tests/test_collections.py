@@ -115,3 +115,20 @@ def test_stac_collections_filter(items_search, app):
     )
     assert items_search.call_args[1]["filter"] == "(value = '1')"
     assert items_search.call_args[1]["filter_lang"] == "cql2-text"
+
+
+@patch("titiler.stacapi.backend.ItemSearch")
+def test_stac_collections_sortby(items_search, app):
+    """test `sortby` is passed to ItemSearch."""
+    items_search.return_value.items_as_dicts.return_value = [{}]
+
+    for sortby, expected in [
+        ("eo:cloud_cover", ["eo:cloud_cover"]),
+        ("-eo:cloud_cover,datetime", ["-eo:cloud_cover", "datetime"]),
+    ]:
+        response = app.get(
+            "/collections/noaa-emergency-response/tiles/WebMercatorQuad/0/0/0/assets",
+            params={"sortby": sortby},
+        )
+        assert response.status_code == 200
+        assert items_search.call_args[1]["sortby"] == expected
