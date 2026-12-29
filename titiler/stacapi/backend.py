@@ -121,7 +121,7 @@ class STACAPIBackend(BaseBackend):
             str(geom),
             json.dumps(self.input),
             json.dumps(self.api_params.get("headers", {})),
-            **kwargs,
+            json.dumps(kwargs, sort_keys=True),
         ),
         lock=Lock(),
     )
